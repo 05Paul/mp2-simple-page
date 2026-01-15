@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
+	import { redirect } from '@sveltejs/kit';
+
+	let formEl: HTMLFormElement;
 
 	function base64urlToUint8Array(base64url: string): Uint8Array {
 		const padding = '='.repeat((4 - (base64url.length % 4)) % 4);
@@ -23,36 +26,47 @@
 					action="/passkey/sign-up"
 					method="POST"
 					class="space-y-6"
+					bind:this={formEl}
 					use:enhance={({}) => {
 						return async ({ result }) => {
-							if (result.type === 'success') {
-								const data = result.data;
+							if (result.type === 'redirect') {
+								goto(result.location);
+								return;
+							}
+
+							if (result.type !== 'success') return;
+
+							if (result.data.phase === 'start') {
+								const data = result.data.data;
 								const user_id = data.user_id;
 
 								const pk = data.creation_challenge_response.publicKey;
 								pk.user.id = base64urlToUint8Array(pk.user.id);
+								pk.challenge = base64urlToUint8Array(pk.challenge);
+
+								for (var index = 0; index < pk.excludeCredentials.length; index++) {
+									pk.excludeCredentials[index].id = base64urlToUint8Array(
+										pk.excludeCredentials[index].id
+									);
+								}
+
 								const cred = await navigator.credentials.create({
 									publicKey: pk
 								});
 
-								const res = await fetch('/finish', {
-									method: 'POST',
-									headers: { 'Content-Type': 'application/json' },
-									body: JSON.stringify({
-										user_id: user_id,
-										register_public_key_credential: cred
-									})
-								});
+								formEl.querySelector('[name="phase"]')!.value = 'finish';
+								formEl.querySelector('[name="credential"]')!.value = JSON.stringify(cred);
+								formEl.querySelector('[name="user-id"]')!.value = user_id;
 
-								const body = await res.json();
-
-								if (res.ok) {
-									goto(body.redirectTo);
-								}
+								formEl.requestSubmit();
 							}
 						};
 					}}
 				>
+					<input type="hidden" name="phase" value="start" />
+					<input type="hidden" name="user-id" />
+					<input type="hidden" name="credential" />
+
 					<div>
 						<label for="username" class="label">
 							<span class="label-text">Username</span>
@@ -92,7 +106,7 @@
 
 				<p class="mt-10 text-center text-sm/6">
 					Already have an account?
-					<a href="/sign-in" class="anchor">Sign in</a>
+					<a href="/passkey/sign-in" class="anchor">Sign in</a>
 				</p>
 			</div>
 		</main>
