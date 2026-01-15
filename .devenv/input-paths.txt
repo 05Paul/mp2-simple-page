@@ -1,0 +1,7 @@
+/home/paul/TU/187.B12-Denkweisen_INF/mp2/phishing-demo/simple-page/.devenv/flake.json
+/home/paul/TU/187.B12-Denkweisen_INF/mp2/phishing-demo/simple-page/.devenv.flake.nix
+/home/paul/TU/187.B12-Denkweisen_INF/mp2/phishing-demo/simple-page/.env
+/home/paul/TU/187.B12-Denkweisen_INF/mp2/phishing-demo/simple-page/devenv.local.nix
+/home/paul/TU/187.B12-Denkweisen_INF/mp2/phishing-demo/simple-page/devenv.lock
+/home/paul/TU/187.B12-Denkweisen_INF/mp2/phishing-demo/simple-page/devenv.nix
+/home/paul/TU/187.B12-Denkweisen_INF/mp2/phishing-demo/simple-page/devenv.yaml
